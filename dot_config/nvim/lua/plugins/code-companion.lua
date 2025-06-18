@@ -1,6 +1,7 @@
 return {
   {
     "olimorris/codecompanion.nvim",
+    enabled = false,
     opts = {},
     keys = {
       { "<leader>a", "", desc = "+ai", mode = { "n", "v" } },

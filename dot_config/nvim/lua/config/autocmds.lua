@@ -42,3 +42,36 @@ vim.api.nvim_create_autocmd("User", {
     end
   end,
 })
+
+-- Forzar highlight para deprecated (gris + línea)
+vim.api.nvim_set_hl(0, "DiagnosticDeprecated", {
+  fg = "#888888",
+  strikethrough = true,
+})
+
+-- Reaplicar cuando cambie el colorscheme
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = function()
+    vim.api.nvim_set_hl(0, "DiagnosticDeprecated", {
+      fg = "#888888",
+      strikethrough = true,
+    })
+  end,
+})
+
+vim.cmd([[
+  highlight DiagnosticDeprecated gui=strikethrough guifg=#888888
+  highlight link DiagnosticUnderlineDeprecated NONE
+]])
+
+-- Winbar
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function()
+    local navic = require("nvim-navic")
+    if navic.is_available() then
+      vim.o.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
+    else
+      vim.o.winbar = ""
+    end
+  end,
+})

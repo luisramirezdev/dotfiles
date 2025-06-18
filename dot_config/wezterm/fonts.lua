@@ -3,7 +3,7 @@ local wezterm = require("wezterm")
 local Fonts = {}
 
 function Fonts.setup(config)
-	local primary_font = "JetBrainsMono Nerd Font Mono"
+	local primary_font = "JetBrainsMono Nerd Font"
 
 	config.font = wezterm.font_with_fallback({
 		primary_font,
@@ -44,10 +44,10 @@ function Fonts.setup(config)
 			}),
 		},
 	}
-	config.font_size = 14.5
+	config.font_size = 14
 	config.underline_thickness = "200%"
 	config.underline_position = "-3pt"
-	config.line_height = 1.3
+	config.line_height = 1.2
 end
 
 return Fonts
