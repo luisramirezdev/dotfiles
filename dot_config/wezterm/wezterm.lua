@@ -26,7 +26,14 @@ local config = {
 		brightness = 0.90,
 	},
 	enable_scroll_bar = false,
-	window_background_opacity = 1.0,
+	window_background_opacity = 0.80,
+	macos_window_background_blur = 30,
+	window_background_gradient = {
+		colors = { "#232136", "#2a283e" },
+		orientation = "Vertical",
+		interpolation = "Linear",
+		blend = "Rgb",
+	},
 	hyperlink_rules = {
 		{
 			regex = "\\b\\w+://[\\w.-]+:[0-9]{2,15}\\S*\\b",
@@ -63,8 +70,7 @@ tab.setup(config)
 table.insert(config.keys, {
 	key = "s",
 	mods = "CMD",
-	action = wezterm.action({ SendKey = { key = "s", mods = "CTRL" } }), -- Enviar Ctrl+S
+	action = wezterm.action({ SendKey = { key = "s", mods = "CTRL" } }),
 })
-
 
 return config

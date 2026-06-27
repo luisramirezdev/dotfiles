@@ -1,6 +1,7 @@
 return {
   {
     "azorng/goose.nvim",
+    enabled = false,
     opts = {
       default_global_keymaps = false,
     },

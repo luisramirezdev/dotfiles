@@ -18,17 +18,20 @@ local direction_keys = {
 }
 
 local function split_nav(resize_or_move, key)
+	local is_shrink = resize_or_move == "shrink"
+	local mods = is_shrink and "CTRL|ALT" or (resize_or_move == "resize" and "SHIFT|ALT" or "ALT")
 	return {
 		key = key,
-		mods = resize_or_move == "resize" and "SHIFT|ALT" or "ALT",
+		mods = mods,
 		action = wezterm.action_callback(function(win, pane)
 			if is_vi_process(pane) then
 				win:perform_action({
-					SendKey = { key = key, mods = resize_or_move == "resize" and "SHIFT|ALT" or "ALT" },
+					SendKey = { key = key, mods = mods },
 				}, pane)
 			else
-				if resize_or_move == "resize" then
-					win:perform_action({ AdjustPaneSize = { direction_keys[key], 3 } }, pane)
+				local amount = is_shrink and -3 or 3
+				if resize_or_move == "resize" or is_shrink then
+					win:perform_action({ AdjustPaneSize = { direction_keys[key], amount } }, pane)
 				else
 					win:perform_action({ ActivatePaneDirection = direction_keys[key] }, pane)
 				end
@@ -78,6 +81,24 @@ function Keys.setup(config)
 			mods = "SUPER",
 			action = wezterm.action({ SendString = "\x13" }), -- Ctrl+S
 		},
+
+		-- ── Pane Navigation ─────────────────────────────────────
+		split_nav("move", "h"),
+		split_nav("move", "j"),
+		split_nav("move", "k"),
+		split_nav("move", "l"),
+
+		-- ── Pane Resize (agrandar) ──────────────────────────────
+		split_nav("resize", "h"),
+		split_nav("resize", "j"),
+		split_nav("resize", "k"),
+		split_nav("resize", "l"),
+
+		-- ── Pane Resize (achicar) ──────────────────────────────
+		split_nav("shrink", "h"),
+		split_nav("shrink", "j"),
+		split_nav("shrink", "k"),
+		split_nav("shrink", "l"),
 
 		-- ── Font Size ──────────────────────────────────────────
 		{ key = "=", mods = "CTRL", action = wezterm.action.IncreaseFontSize },

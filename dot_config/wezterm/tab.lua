@@ -1,19 +1,25 @@
 local wezterm = require("wezterm")
 
--- Define los colores directamente
 local colors = {
-	iris = "#c4a7e7",
-	foam = "#9ccfd8",
-	pine = "#31748f",
+	base = "#232136",
+	surface = "#2a273f",
+	overlay = "#393552",
+	muted = "#6e6a86",
+	text = "#e0def4",
+	love = "#eb6f92",
 	gold = "#f6c177",
-	rose = "#eb6f92",
-	love = "#ebbcba",
-	highlight_high = "#ffffff",
+	rose = "#ebbcba",
+	pine = "#31748f",
+	foam = "#9ccfd8",
+	iris = "#c4a7e7",
+	highlight_low = "#2a283e",
+	highlight_med = "#44415a",
+	highlight_high = "#56526e",
 }
 
 local Tab = {}
 
-local function get_process(tab)
+local function get_process_icon(tab)
 	local PROCESS_ICONS = {
 		["docker"] = {
 			{ Foreground = { Color = colors.iris } },
@@ -48,21 +54,21 @@ local function get_process(tab)
 	local process_name = string.gsub(tab.active_pane.foreground_process_name, "(.*[/\\])(.*)", "%2")
 
 	if PROCESS_ICONS[process_name] then
-		return wezterm.format(PROCESS_ICONS[process_name])
+		return PROCESS_ICONS[process_name]
 	elseif process_name == "" then
-		return wezterm.format({
+		return {
 			{ Foreground = { Color = colors.love } },
 			{ Text = "󰌾" },
-		})
+		}
 	else
-		return wezterm.format({
+		return {
 			{ Foreground = { Color = colors.iris } },
 			{ Text = string.format("[%s]", process_name) },
-		})
+		}
 	end
 end
 
-local function get_current_working_dir(tab)
+local function get_cwd(tab)
 	local cwd_uri = tab.active_pane.current_working_dir
 
 	if cwd_uri then
@@ -83,7 +89,7 @@ local function get_current_working_dir(tab)
 			return "~"
 		end
 
-		return string.format("%s", string.match(cwd, "[^/]+$"))
+		return string.match(cwd, "[^/]+$")
 	end
 end
 
@@ -94,18 +100,30 @@ function Tab.setup(config)
 	config.tab_max_width = 50
 	config.hide_tab_bar_if_only_one_tab = true
 
-	wezterm.on("format-tab-title", function(tab)
-		return wezterm.format({
+	wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_width)
+		local is_active = tab.is_active
+		local bg = is_active and colors.highlight_med or colors.base
+		local fg = is_active and colors.text or colors.muted
+		local icon = get_process_icon(tab)
+
+		local segments = {
+			{ Background = { Color = bg } },
+			{ Foreground = { Color = fg } },
 			{ Text = " " },
-			{ Attribute = { Intensity = "Half" } },
-			{ Text = string.format("%s", tab.tab_index + 1) },
-			"ResetAttributes",
+			{ Text = string.format("%d", tab.tab_index + 1) },
 			{ Text = " " },
-			{ Text = get_process(tab) },
-			{ Text = " " },
-			{ Text = get_current_working_dir(tab) },
-			{ Text = " " },
-		})
+		}
+
+		for _, item in ipairs(icon) do
+			segments[#segments + 1] = item
+		end
+
+		segments[#segments + 1] = { Foreground = { Color = fg } }
+		segments[#segments + 1] = { Text = " " }
+		segments[#segments + 1] = { Text = get_cwd(tab) or "" }
+		segments[#segments + 1] = { Text = " " }
+
+		return wezterm.format(segments)
 	end)
 end
 
