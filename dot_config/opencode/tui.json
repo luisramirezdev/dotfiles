@@ -34,5 +34,10 @@
     "session_rename": "none",
     "session_share": "none",
     "session_unshare": "none"
-  }
+  },
+  "plugin": [
+    "oh-my-openagent",
+    "oh-my-openagent@latest",
+    "oh-my-openagent@beta"
+  ]
 }
