@@ -94,7 +94,7 @@ local function get_cwd(tab)
 end
 
 function Tab.setup(config)
-	config.tab_bar_at_bottom = true
+	config.tab_bar_at_bottom = false
 	config.use_fancy_tab_bar = false
 	config.show_new_tab_button_in_tab_bar = false
 	config.tab_max_width = 50
@@ -102,11 +102,14 @@ function Tab.setup(config)
 
 	wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_width)
 		local is_active = tab.is_active
-		local bg = is_active and colors.highlight_med or colors.base
+		local bg = is_active and colors.highlight_high or colors.overlay
 		local fg = is_active and colors.text or colors.muted
 		local icon = get_process_icon(tab)
 
 		local segments = {
+			{ Text = " " },
+			{ Foreground = { Color = bg } },
+			{ Text = "" },
 			{ Background = { Color = bg } },
 			{ Foreground = { Color = fg } },
 			{ Text = " " },
@@ -122,6 +125,8 @@ function Tab.setup(config)
 		segments[#segments + 1] = { Text = " " }
 		segments[#segments + 1] = { Text = get_cwd(tab) or "" }
 		segments[#segments + 1] = { Text = " " }
+		segments[#segments + 1] = { Foreground = { Color = bg } }
+		segments[#segments + 1] = { Text = "" }
 
 		return wezterm.format(segments)
 	end)
